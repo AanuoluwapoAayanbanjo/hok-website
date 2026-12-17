@@ -10,7 +10,7 @@ export default async function Home() {
   const products = await getProducts();
   const rtw = products.filter(isRTW);
   const bespoke = products.filter((p) => !isRTW(p) && p.categories.some((c) => BESPOKE_SLUGS.includes(c.slug)));
-  const bespokeHero = bespoke.find((p) => p.categories.some((c) => c.slug === 'wedding'))?.images[0] || bespoke[0]?.images[0];
+  const bespokeHero = bespoke.find((p) => p.categories.some((c) => c.slug === 'wedding') && p.categories.some((c) => c.slug === 'men'))?.images[0] || bespoke[0]?.images[0];
   const rtwHero = rtw.find((p) => p.slug === 'oba-jacket')?.images[0] || rtw[0]?.images[0];
 
   return (

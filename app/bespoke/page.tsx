@@ -10,7 +10,16 @@ export const metadata = { title: 'Bespoke tailoring', description: 'Wedding suit
 
 export default async function Bespoke() {
   const products = (await getProducts()).filter((p) => !isRTW(p));
-  const hero = products.find((p) => inCategory(p, 'wedding'))?.images[0] || products[0]?.images[0];
+  const menWedding = products.filter((p) => inCategory(p, 'wedding') && inCategory(p, 'men'));
+  const hero = menWedding[0]?.images[0] || products[0]?.images[0];
+  const used = new Set<string>(hero ? [hero.url] : []);
+  const tileImage = (slug: string) => {
+    const pool = products.filter((p) => inCategory(p, slug) && (slug !== 'wedding' || inCategory(p, 'men')));
+    const pick = pool.find((p) => p.images[0] && !used.has(p.images[0].url)) || pool[0];
+    const img = pick?.images[0];
+    if (img) used.add(img.url);
+    return img;
+  };
 
   return (
     <>
@@ -34,7 +43,7 @@ export default async function Bespoke() {
             <div className="section-head"><div><div className="eyebrow">Explore</div><h2>The Bespoke house</h2></div></div>
             <div className="tiles">
               {BESPOKE_CATEGORIES.map((c) => {
-                const img = products.find((p) => inCategory(p, c.slug))?.images[0];
+                const img = tileImage(c.slug);
                 return (
                   <Link key={c.slug} href={`/bespoke/${c.slug}`} className="tile">
                     {img && <img src={img.url} alt={img.alt || c.title} loading="lazy" />}
